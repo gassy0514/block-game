@@ -25,6 +25,7 @@
   var restartBtnEl = document.getElementById('restart-btn');
 
   var modalEl = document.getElementById('gameover-modal');
+  var modalDialogEl = modalEl.querySelector('.gameover-dialog');
   var finalScoreValueEl = document.getElementById('final-score-value');
   var scoreSubmitFormEl = document.getElementById('score-submit-form');
   var playerNameInputEl = document.getElementById('player-name');
@@ -654,7 +655,15 @@
     }
     modalEl.hidden = false;
     fetchAndRenderRanking();
-    playerNameInputEl.focus();
+    if (
+      modalDialogEl &&
+      window.matchMedia &&
+      window.matchMedia('(pointer: coarse)').matches
+    ) {
+      modalDialogEl.focus();
+    } else {
+      playerNameInputEl.focus();
+    }
   }
 
   function closeGameOverModal() {
