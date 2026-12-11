@@ -89,6 +89,7 @@ body {
   line-height: 1.2;
   cursor: pointer;
   white-space: nowrap;
+  touch-action: manipulation;
   transition: background-color 140ms ease, border-color 140ms ease, opacity 140ms ease;
 }
 
@@ -102,7 +103,7 @@ body {
   color: #FFFFFF;
 }
 
-.btn-primary:hover:not(:disabled) {
+.btn-primary:active:not(:disabled) {
   background-color: #1E40AF;
 }
 
@@ -112,8 +113,18 @@ body {
   border-color: var(--color-muted);
 }
 
-.btn-secondary:hover:not(:disabled) {
+.btn-secondary:active:not(:disabled) {
   background-color: var(--color-well);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .btn-primary:hover:not(:disabled) {
+    background-color: #1E40AF;
+  }
+
+  .btn-secondary:hover:not(:disabled) {
+    background-color: var(--color-well);
+  }
 }
 
 .btn-full {
@@ -554,6 +565,7 @@ body {
   display: flex;
   flex-direction: column;
   gap: 4px;
+  min-height: 52px;
   max-height: 240px;
   overflow-y: auto;
 }
@@ -602,6 +614,13 @@ body {
 
 .modal-actions {
   margin-top: 8px;
+}
+
+@media (max-width: 600px) {
+  .gameover-backdrop {
+    align-items: flex-start;
+    padding-top: max(16px, env(safe-area-inset-top));
+  }
 }
 
 @media (max-width: 390px) {

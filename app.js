@@ -609,6 +609,10 @@
     }
 
     rankingModeLabelEl.textContent = 'オンライン';
+    var loadingEl = document.createElement('li');
+    loadingEl.className = 'ranking-empty';
+    loadingEl.textContent = '読み込み中...';
+    rankingListEl.replaceChildren(loadingEl);
     return fetch(config.API_URL, { method: 'GET' })
       .then(function (response) {
         if (!response.ok) {
@@ -641,6 +645,7 @@
     currentSubmissionId = generateIdentifier('sub_');
     submissionState = 'idle';
     submitScoreBtnEl.disabled = false;
+    submitScoreBtnEl.textContent = 'スコアを送信';
     finalScoreValueEl.textContent = String(Math.min(logic.SCORE_MAX, gameState.score));
     setSubmitStatus('', 'neutral');
     if (gameShellEl) {
@@ -691,6 +696,8 @@
 
     submissionState = 'submitting';
     submitScoreBtnEl.disabled = true;
+    submitScoreBtnEl.textContent = '送信中...';
+    playerNameInputEl.blur();
     setSubmitStatus('送信中...', 'neutral');
 
     if (!currentSubmissionId) {
@@ -709,6 +716,7 @@
     if (isMockMode()) {
       if (mockSubmittedIds[payload.submissionId]) {
         submissionState = 'submitted';
+        submitScoreBtnEl.textContent = '送信済み';
         setSubmitStatus('このスコアはすでに登録済みです。', 'success');
         return;
       }
@@ -719,6 +727,7 @@
         timestamp: new Date().toISOString()
       });
       submissionState = 'submitted';
+      submitScoreBtnEl.textContent = '送信済み';
       setSubmitStatus('スコアをローカルランキングへ反映しました。', 'success');
       renderRankingList(sortAndSliceRanking(sessionMockRanking));
       return;
@@ -747,6 +756,7 @@
         if (result && result.ok) {
           submissionState = 'submitted';
           submitScoreBtnEl.disabled = true;
+          submitScoreBtnEl.textContent = '送信済み';
           if (result.duplicate) {
             setSubmitStatus('このスコアはすでに登録済みです。', 'success');
           } else {
@@ -756,6 +766,7 @@
         } else {
           submissionState = 'idle';
           submitScoreBtnEl.disabled = false;
+          submitScoreBtnEl.textContent = 'スコアを送信';
           setSubmitStatus(
             (result && result.message) || '送信に失敗しました。時間を空けてお試しください。',
             'error'
@@ -768,6 +779,7 @@
         }
         submissionState = 'idle';
         submitScoreBtnEl.disabled = false;
+        submitScoreBtnEl.textContent = 'スコアを送信';
         setSubmitStatus('通信エラーが発生しました。再試行してください。', 'error');
       });
   }
@@ -787,6 +799,7 @@
     submissionState = 'idle';
     currentSubmissionId = null;
     submitScoreBtnEl.disabled = false;
+    submitScoreBtnEl.textContent = 'スコアを送信';
     setSubmitStatus('', 'neutral');
     closeGameOverModal();
     renderBoard(null, null);
@@ -803,6 +816,9 @@
     trayListEl.addEventListener('pointerdown', handleTrayPointerDown);
     restartBtnEl.addEventListener('click', restartGame);
     playAgainBtnEl.addEventListener('click', restartGame);
+    submitScoreBtnEl.addEventListener('mousedown', function (e) {
+      e.preventDefault();
+    });
     scoreSubmitFormEl.addEventListener('submit', handleScoreSubmit);
   }
 
