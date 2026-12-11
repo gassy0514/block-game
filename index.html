@@ -1,0 +1,117 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>KakuTile — 8×8 ブロックパズル</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <div class="game-shell">
+    <header class="app-header">
+      <h1 class="app-title">KakuTile</h1>
+      <button type="button" id="restart-btn" class="btn btn-secondary">
+        <svg class="btn-icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8" />
+          <path d="M3 3v5h5" />
+        </svg>
+        <span>リスタート</span>
+      </button>
+    </header>
+
+    <section class="stats-bar" aria-label="ゲームステータス">
+      <div class="stat-card">
+        <span class="stat-label">スコア</span>
+        <span id="score-value" class="stat-value" aria-live="polite">0</span>
+      </div>
+      <div class="stat-card">
+        <span class="stat-label stat-label--icon">
+          <svg class="stat-icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M6 9H4.5a2.5 2.5 0 0 1 0-5H6" />
+            <path d="M18 9h1.5a2.5 2.5 0 0 0 0-5H18" />
+            <path d="M4 22h16" />
+            <path d="M10 14.66V17c0 .55-.47.98-.97 1.21C7.85 18.75 7 20.24 7 22" />
+            <path d="M14 14.66V17c0 .55.47.98.97 1.21C16.15 18.75 17 20.24 17 22" />
+            <path d="M18 2H6v7a6 6 0 0 0 12 0V2Z" />
+          </svg>
+          <span>ベスト</span>
+        </span>
+        <span id="best-value" class="stat-value">0</span>
+      </div>
+      <div class="stat-card">
+        <span class="stat-label">コンボ</span>
+        <span id="combo-value" class="stat-value" aria-live="polite">×0</span>
+      </div>
+    </section>
+
+    <main class="game-stage">
+      <div class="board-frame">
+        <div id="board-grid" class="board-grid" role="grid" aria-label="8×8 ブロックパズル盤面"></div>
+      </div>
+
+      <section class="tray-section" aria-label="配置可能なピース">
+        <div id="tray-list" class="tray-list"></div>
+      </section>
+
+      <p class="helper-hint">ドラッグして盤面に配置します。置けない場所で離すと戻ります。</p>
+    </main>
+  </div>
+
+  <div id="drag-layer" class="drag-layer" aria-hidden="true"></div>
+
+  <div id="gameover-modal" class="gameover-backdrop" hidden>
+    <div class="gameover-dialog" role="dialog" aria-modal="true" aria-labelledby="gameover-title">
+      <div class="modal-header">
+        <h2 id="gameover-title" class="modal-title">ゲームオーバー</h2>
+        <div class="modal-score-box">
+          <span class="modal-score-label">最終スコア</span>
+          <strong id="final-score-value" class="modal-score-value">0</strong>
+        </div>
+      </div>
+
+      <form id="score-submit-form" class="submit-form" novalidate>
+        <label for="player-name" class="form-label">プレイヤー名（1〜20文字）</label>
+        <div class="form-row">
+          <input
+            id="player-name"
+            name="playerName"
+            type="text"
+            maxlength="20"
+            autocomplete="nickname"
+            placeholder="1〜20文字の名前を入力"
+            required
+          >
+          <button type="submit" id="submit-score-btn" class="btn btn-primary">スコアを送信</button>
+        </div>
+        <p id="submit-status" class="submit-status" role="status" aria-live="polite"></p>
+      </form>
+
+      <section class="ranking-section" aria-labelledby="ranking-heading">
+        <div class="ranking-header">
+          <h3 id="ranking-heading" class="ranking-title">
+            <svg class="ranking-icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M6 9H4.5a2.5 2.5 0 0 1 0-5H6" />
+              <path d="M18 9h1.5a2.5 2.5 0 0 0 0-5H18" />
+              <path d="M4 22h16" />
+              <path d="M10 14.66V17c0 .55-.47.98-.97 1.21C7.85 18.75 7 20.24 7 22" />
+              <path d="M14 14.66V17c0 .55.47.98.97 1.21C16.15 18.75 17 20.24 17 22" />
+              <path d="M18 2H6v7a6 6 0 0 0 12 0V2Z" />
+            </svg>
+            <span>ランキング上位10件</span>
+          </h3>
+          <span id="ranking-mode-label" class="ranking-mode-label"></span>
+        </div>
+        <ol id="ranking-list" class="ranking-list"></ol>
+      </section>
+
+      <div class="modal-actions">
+        <button type="button" id="play-again-btn" class="btn btn-primary btn-full">もう一度遊ぶ</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="config.js"></script>
+  <script src="game-logic.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>

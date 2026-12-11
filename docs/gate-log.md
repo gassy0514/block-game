@@ -114,3 +114,74 @@
   - `docs/design.md:106` の `#0F766E` 相対輝度表記が `0.1421` となっているが sRGB 相対輝度実計算値は `0.1418`（なお対応コントラスト比 `4.23:1` は `3.74〜4.41:1` 範囲内に完全収容）。
   - `docs/design.md:338` の `nextScore` 記述は、実装時に `applyMove` では累積計算値をそのまま保持し送信時に `SCORE_MAX` でバリデーションする方針（後半の注記どおり実装すること）。
 - 人間承認待ちの不可逆操作: GitHub リポジトリ作成、`git push`、GitHub Pages 公開、Google Sheets 実作成、Google Apps Script 実デプロイは ES-01 により未承認・人間判断待ち。
+
+---
+
+## ゲート判定記録 — 完了前判定（1 周目）
+
+### 前提
+- 対象ゲート・周回数: 完了前判定（QA 2 周目＋レビュー 2 周目後） / 1 周目
+- ブランチ / コミットハッシュ: `main` / `0248d6bf1c46f9862ec0fe46d054e0586cda0fa0`（＋未コミット作業ツリー上の実装・テスト・QA・レビュー成果物一式）
+- 確認した入力ファイル・正本:
+  - `.agents/agents/approver.md`
+  - `.agents/agents/references-gate-criteria.md`
+  - `.agents/agents/qa.md`
+  - `.agents/agents/reviewer.md`
+  - `docs/requirements.md`（245行・正本）
+  - `docs/design.md`（581行・正本）
+  - `docs/qa-log.md`（146行・QA 2 周目）
+  - `docs/review.md`（103行・レビュー 2 周目）
+  - `docs/gate-log.md`（ゲート 1・ゲート 2 記録）
+  - 実装・テスト・手順書・証跡一式：`index.html`（117行）, `style.css`（634行）, `config.js`（28行）, `game-logic.js`（411行）, `app.js`（810行）, `gas/Code.gs`（270行）, `tests/game-logic.test.js`（239行）, `tests/gas-code.test.js`（321行）, `README.md`（120行）, `docs/screenshots/{mobile-390.png,desktop-1280.png,gameover-ranking.png}`, `.agents/skills/frontend-design/LICENSE.txt`
+  - 確定前提：Apps Script 構成（実行ユーザー：自分／アクセス：全員、`Content-Type: text/plain` JSON POST、`localStorage` の `clientId`＋`CacheService` 連投抑止）は確定済みであり ES-07 対象外。GitHub リポジトリ作成、`git push`、GitHub Pages 公開、Google Sheets 実作成、Apps Script 実デプロイは未実施であり、完了前判定後に人間承認待ち（ES-01）とする前提。
+
+### 決めたこと
+- 判定結果: **自動承認**
+- 判定理由要約: 完了前判定に適用される全ハードゲート（HG-01〜HG-04, HG-06〜HG-11）について、実測コマンド（`node --test tests/*.test.js`、`node --check`、`vm.Script`、`grep`、`wc -l`、`ls`、`git status`/`git diff`）および成果物照合の結果すべて合格であり、QA の Critical/High/Medium = 0・Reviewer の必須指摘 = 0・エスカレーション条件（ES-01〜ES-08）該当ゼロであるため、ローカル開発工程の完了前判定を自動承認する（AA-01〜AA-05 準拠）。
+
+### 決めていないこと（未決事項）
+- ローカル開発完了をブロックする未決事項はなし。
+- 以下の不可逆操作・外部環境操作およびそれに伴う固有値確定（Spreadsheet ID、本番 `API_URL`、GitHub リポジトリ名・Pages URL）は、ES-01 により自動承認対象外・人間承認待ちとする：
+  - GitHub リポジトリ作成、`git push`、GitHub Pages 公開、Google Sheets 実作成、Google Apps Script 実デプロイ。
+
+### 観点別合否（ハードゲート）
+| ID | 基準 | 合否 | 根拠証跡（実測結果・ファイル参照） |
+|---|---|---|---|
+| HG-01 | 確定済み前提の反映・既決事項の再質問禁止 | 合格 | `config.js`, `game-logic.js`, `app.js`, `gas/Code.gs`, `docs/qa-log.md`, `docs/review.md` に技術制約（vanilla HTML/CSS/JS のみ、ビルド不要・CDN なし）、確定 GAS 構成、不可逆操作の分離、Low 非ブロック方針がすべて反映済み。既決事項の再質問なし。 |
+| HG-02 | 正本ファイルとの事実照合（創作・推測の排除） | 合格 | `docs/qa-log.md` および `docs/review.md` のコード参照（`gas/Code.gs:45-56`, `app.js:145-161, 261-263, 600-665, 727-795` 等）と実ファイル内容・コマンド出力が一致。未根拠の数値創作や「未記入（要確認）」の放置なし。 |
+| HG-03 | 変更範囲遵守・単一ライター原則 | 合格 | `git status --short` により作成物は `README.md`, `index.html`, `style.css`, `config.js`, `game-logic.js`, `app.js`, `gas/`, `tests/`, `docs/qa-log.md`, `docs/review.md`, `docs/screenshots/` のみで、`git diff --name-only` は空、`docs/requirements.md`・`docs/design.md`・`.agents/` は無変更。Approver の書き込みも本追記のみ。 |
+| HG-04 | 必須構造・引き継ぎ成果物の完全性 | 合格 | `docs/qa-log.md`（`前提`:3行目, `決めたこと`:34行目, `決めていないこと`:41行目）および `docs/review.md`（`前提`:3行目, `決めたこと`:19行目, `決めていないこと`:34行目）が必須冒頭 3 項目と規定節を完備。全対象ファイルおよびスクリーンショット 3 枚の実在を `ls -la` で確認済み。 |
+| HG-05 | 完了条件の検証可能性 | 対象外 | ゲート 1・ゲート 2 が主対象（`docs/requirements.md` 完了条件 10 件および `docs/design.md` テスト計画 17 件が検証可能粒度のまま維持されている）。 |
+| HG-06 | 設計書・要件書との一致とスコープ外追加の禁止 | 合格 | `index.html:113-115` の読込順、`config.js:4-21` の `API_URL: ''`・`SCORE_MAX: 999999`・モック 10 件、`game-logic.js` の DOM 非依存 37 種ピース・スコア/コンボ・補充・ゲームオーバー・入力検証、`app.js` の Pointer Events・`textContent`・レース保護・`inert` 制御、`gas/Code.gs` の 6 列・`LockService`・`CacheService`・`submissionId` 重複排除、`README.md` 6 項目が設計・要件と一致し、スコープ外追加なし。 |
+| HG-07 | 報告内の数値的主張と実物の一致 | 合格 | 実測照合：① `node --test tests/*.test.js` = **11 tests / 11 pass / 0 fail**（`docs/qa-log.md:75`, `docs/review.md:13` と一致）、② 完了条件 = **10 / 10 合格**（`docs/requirements.md:197-245` と一致）、③ 設計書テスト計画 = 単体/結合 11＋E2E 6 ＝ **17 / 17 合格**、④ レビュー指摘 = **必須 0 件 / 任意 4 件**（`docs/review.md:42` と一致）、⑤ `docs/screenshots/*.png` = **3 枚**（`desktop-1280.png` 32,570B, `gameover-ranking.png` 88,382B, `mobile-390.png` 50,433B）実在確認。 |
+| HG-08 | 検証網羅性と証拠ベースの合否判定 | 合格 | `docs/requirements.md` / `docs/design.md` に別途カバレッジ閾値指定はなく、テスト計画 17 件（100%）および完了条件 10 件（100%）の全件合格を実測確認。`docs/qa-log.md` にコマンド結果・スクリーンショット 3 枚の視覚観察・`file:line` 根拠が揃っている。 |
+| HG-09 | 重大度ルールと最終判定の整合性 | 合格 | QA は Critical/High/Medium/Low = 各 0 件で「合格」、Reviewer は必須 = 0 件・任意 = 4 件で「承認」。重大度ルール（Critical/High/Medium=0 かつ 必須=0 なら任意残件が残っていても自動承認を通し記録する）と完全整合。 |
+| HG-10 | 必須セキュリティ・コード衛生・公開禁止チェック | 合格 | `grep` 実測により `innerHTML` / `outerHTML` / `insertAdjacentHTML` / `document.write` / `eval(` / `new Function` = **0 件**、`TODO` / `FIXME` / `console.log` = **0 件**、シークレット・API キー・Spreadsheet ID 埋め込み = **0 件**（`app.js:90-94` はランダム ID 生成用ローカル変数名 `token` のみ）、外部 CDN 読込 = **0 件**（`https?://` は `README.md:35, 75, 87, 104, 119` の説明用 URL のみ）。`node --check` 3 ファイルおよび `vm.Script`（`gas/Code.gs`）すべて構文エラー 0 件。 |
+| HG-11 | ライセンス・出典表示の保持 | 合格 | `.agents/skills/frontend-design/LICENSE.txt`（10,174B）が無変更で保持され、`README.md:117-120` に Lucide Icons（ISC License）の出典・著作権表示が記載されていることを実測確認。 |
+| HG-12 | 差し戻し時の最小修正範囲の特定 | 対象外 | 差し戻し発生なし。 |
+
+### エスカレーション条件（ES-01〜ES-08）確認
+- 該当有無: **なし**（ただし後続の公開・実デプロイ操作 5 件は ES-01 として人間承認待ちへ分離）
+  - ES-01（不可逆操作）: 本判定時点まで不可逆操作・外部送信は未実施。今後の GitHub リポジトリ作成、`git push`、GitHub Pages 公開、Google Sheets 実作成、Apps Script 実デプロイは依然として未承認・人間承認待ち。
+  - ES-02（破壊的操作）: `git diff --diff-filter=D --name-only` は空出力、ファイル削除なし。
+  - ES-03（3周目突入）: 完了前判定は 1 周目であり、QA・レビューとも 2 周目でクローズ（3 周目突入なし）。
+  - ES-04（コンフリクト・矛盾）: Git コンフリクトなし、成果物・コード間の矛盾なし。
+  - ES-05（未決事項残存・要件ギャップ）: ローカル完了前判定をブロックする未決事項・要件ギャップなし。
+  - ES-06（重大な仕様・スコープ・外部契約変更）: 要件・設計からの重大変更なし。
+  - ES-07（Critical 不具合・認証/認可/PII/CORS モデル変更）: Critical 不具合 0 件。確定済み Apps Script 構成は確定前提のため対象外。
+  - ES-08（境界逸脱）: プロジェクトフォルダ外へのアクセス・外部送信なし。
+
+### 引き継ぎ・申し送り（自動承認時）
+- 非ブロック残件（Low バグ・任意指摘等）:
+  - QA Low バグ：**なし（0 件）**
+  - Reviewer 任意指摘（**4 件**、`docs/review.md:65-89`）：
+    1. **任意-1**（`gas/Code.gs:15-31`, Architecture）：`getOrInitSheet_()` のヘッダー自動追記をロックなしの `doGet` から呼ばず、`LockService` 下の `doPost` のみで行う提案。
+    2. **任意-2**（`style.css:142, 156, 355, 447, 485, 556, 566`, 設計・事実一致）：`12px` / `4px` 端数と `docs/design.md:189` の 8pt 例外注記との整理提案。
+    3. **任意-4**（`tests/game-logic.test.js:19-42`, `tests/gas-code.test.js:197-267`, Testing）：37 種ピースの左上 `(0,0)` 正規化表明および `INVALID_SUBMISSION_ID` 等の拒否テスト追加提案。
+    4. **任意-5**（`app.js:280, 459, 644`, Architecture / UI 一貫性）：`renderStats()` と `bestScore` / `finalScoreValueEl` での `SCORE_MAX` 上限丸め表示の統一提案。
+- 人間承認待ちの不可逆操作（ES-01 により未承認・人間判断待ち）:
+  1. GitHub リポジトリ作成
+  2. `git push`
+  3. GitHub Pages 公開
+  4. Google Sheets 実作成
+  5. Google Apps Script 実デプロイ（および本番 `API_URL` の `config.js` 設定・疎通確認）
