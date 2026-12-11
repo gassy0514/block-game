@@ -2,7 +2,7 @@
   'use strict';
 
   var KAKUTILE_CONFIG = {
-    API_URL: '',
+    API_URL: 'https://script.google.com/macros/s/AKfycbxwbDtmKO285_EAF6WPdjjv2KoUeUCZOdx0-sCESxXwaihrhNL-drKsh-g64Zz2dAO-/exec',
     GAME_ID: 'kakutile',
     APP_VERSION: '1.0.0',
     SCORE_MAX: 999999,
